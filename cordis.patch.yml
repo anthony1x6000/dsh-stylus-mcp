@@ -1,0 +1,22 @@
+# DeepSeek Harness bundle layer for the Stylus MCP bridge.
+# Installed into the `web` profile, this inserts one MCP client that runs
+# server.mjs over stdio and exposes its tools as mcp__stylus__*.
+#
+# Paths default to the author's layout and can be overridden with the
+# STYLUS_MCP_SERVER, STYLUS_MCP_WORKDIR, STYLUS_MCP_THEME_PATH,
+# STYLUS_MCP_CDP_URL, and STYLUS_MCP_NODE environment variables.
+- insert:
+    - id: mcp-stylus
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: stylus
+        transport: stdio
+        command: !!js "process.env.STYLUS_MCP_NODE || process.env.DSH_NODE_EXECUTABLE || 'node'"
+        args:
+          - !!js "process.env.STYLUS_MCP_SERVER || (process.env.HOME + '/Projects/dsh-plugins/dsh-stylus-mcp/server.mjs')"
+        cwd: !!js "process.env.STYLUS_MCP_WORKDIR || (process.env.HOME + '/Projects/ROBLOX2016stylus')"
+        env:
+          STYLUS_MCP_CDP_URL: !!js "process.env.STYLUS_MCP_CDP_URL || 'http://127.0.0.1:9222'"
+          STYLUS_MCP_EXTENSION_ID: !!js "process.env.STYLUS_MCP_EXTENSION_ID || 'clngdbkpkpeebahjckkjfobafhncgmne'"
+          STYLUS_MCP_THEME_PATH: !!js "process.env.STYLUS_MCP_THEME_PATH || (process.env.HOME + '/Projects/ROBLOX2016stylus/stylustheme.css')"
+        failOnStartupError: false
