@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Stylus MCP 桥接",
+    "description": "将 Brave 中的 Stylus 浏览器扩展连接到智能体，以便列出、读取、创建和更新已安装的用户样式。需要启用远程调试的 Brave。",
+    "detail": "docs/DETAIL.md"
+  }
+}

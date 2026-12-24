@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Stylus MCP bridge",
+    "description": "Connects the Stylus browser extension in Brave to the agent so it can list, read, create, and update installed userstyles. Requires Brave with remote debugging enabled.",
+    "detail": "docs/DETAIL.md"
+  }
+}
