@@ -101,6 +101,32 @@ test("tool validation errors come back as MCP tool errors", async () => {
     });
     assert.equal(result.result.isError, true);
     assert.match(result.result.content[0].text, /Provide a style id or name/);
+    assert.doesNotMatch(result.result.content[0].text, /^Error: /);
+  } finally {
+    await server.close();
+  }
+});
+
+test("stylus_upsert_style names unknown code key and sync_theme states overwrite", async () => {
+  const server = startServer();
+  try {
+    await server.request(1, "initialize", {
+      protocolVersion: "2025-11-25",
+      capabilities: {},
+      clientInfo: { name: "stylus-mcp-test", version: "1.0.0" },
+    });
+    server.notify("notifications/initialized");
+    const list = await server.request(2, "tools/list");
+    const syncTool = list.result.tools.find((tool) => tool.name === "stylus_sync_theme");
+    assert.match(syncTool.description, /overwrites|replaces/i);
+
+    const badArg = await server.request(3, "tools/call", {
+      name: "stylus_upsert_style",
+      arguments: { name: "Temp", code: ".a { color: red; }" },
+    });
+    assert.equal(badArg.result.isError, true);
+    assert.match(badArg.result.content[0].text, /unknown argument "code".*css/i);
+    assert.doesNotMatch(badArg.result.content[0].text, /^Error: /);
   } finally {
     await server.close();
   }
