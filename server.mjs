@@ -127,7 +127,7 @@ const tools = [
   {
     name: "stylus_sync_theme",
     description:
-      "Fast path for this repository: replace the installed ROBLOX 2016 Stylus style with the current stylustheme.css. Defaults to style name 'ROBLOX 2016 Stylus Theme' and the scope written in the CSS file.",
+      "Fast path for this repository: overwrites the installed ROBLOX 2016 Stylus style with the current stylustheme.css. Defaults to style name 'ROBLOX 2016 Stylus Theme' and the scope written in the CSS file.",
     inputSchema: {
       type: "object",
       properties: {
@@ -191,11 +191,34 @@ function toolText(value) {
 }
 
 function toolError(error) {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = (error instanceof Error ? error.message : String(error)).replace(/^Error:\s+/i, "");
   return {
-    content: [{ type: "text", text: `Error: ${message}` }],
+    content: [{ type: "text", text: message }],
     isError: true,
   };
+}
+
+const UPSERT_KEYS = new Set([
+  "id",
+  "name",
+  "css",
+  "filePath",
+  "domains",
+  "urls",
+  "urlPrefixes",
+  "regexps",
+  "enabled",
+  "reload",
+]);
+
+function checkUpsertArgs(args) {
+  const unknown = Object.keys(args).filter((key) => !UPSERT_KEYS.has(key));
+  if (unknown.length === 0) return;
+  const first = unknown[0];
+  if (first === "code") {
+    throw new Error('Unknown argument "code"; did you mean "css"?');
+  }
+  throw new Error(`Unknown argument "${first}"; allowed arguments: ${[...UPSERT_KEYS].join(", ")}`);
 }
 
 async function callTool(name, input) {
@@ -215,6 +238,7 @@ async function callTool(name, input) {
         includeCode: args.includeCode === true,
       });
     case "stylus_upsert_style":
+      checkUpsertArgs(args);
       return client.upsertStyle({
         id,
         name: args.name,
