@@ -10,7 +10,7 @@ Updates the installed ROBLOX 2016 Stylus style from stylustheme.css.
 Options:
   --file <path>      CSS source file (default: stylustheme.css)
   --name <name>      Installed style name (default: ROBLOX 2016 Stylus Theme)
-  --domain <list>    Comma-separated domains (default: roblox.com)
+  --domain <list>    Comma-separated domains (default: the CSS file's own scope)
   --reload           Reload matching tabs after saving
   --status           Print connection and installed styles as JSON
   --list             List installed styles as JSON

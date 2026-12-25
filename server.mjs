@@ -2,7 +2,6 @@
 import { createInterface } from "node:readline";
 
 import {
-  DEFAULT_THEME_DOMAINS,
   DEFAULT_THEME_NAME,
   DEFAULT_THEME_PATH,
   createStylusClient,
@@ -28,7 +27,7 @@ const targetProperties = {
   domains: {
     type: "array",
     items: { type: "string" },
-    description: 'Hostname suffixes such as ["roblox.com"]. Empty means unset.',
+    description: 'Hostnames such as ["www.roblox.com"]; subdomains also match. Empty means unset.',
   },
   urls: {
     type: "array",
@@ -128,7 +127,7 @@ const tools = [
   {
     name: "stylus_sync_theme",
     description:
-      "Fast path for this repository: replace the installed ROBLOX 2016 Stylus style with the current stylustheme.css. Defaults to style name 'ROBLOX 2016 Stylus Theme' and domain roblox.com.",
+      "Fast path for this repository: replace the installed ROBLOX 2016 Stylus style with the current stylustheme.css. Defaults to style name 'ROBLOX 2016 Stylus Theme' and the scope written in the CSS file.",
     inputSchema: {
       type: "object",
       properties: {
@@ -143,7 +142,7 @@ const tools = [
         domains: {
           type: "array",
           items: { type: "string" },
-          description: `Stylus domain targets. Defaults to ${JSON.stringify(DEFAULT_THEME_DOMAINS)}.`,
+          description: "Replaces the CSS file's @-moz-document scope. Omit to keep that scope.",
         },
         enabled: { type: "boolean", description: "Defaults to true." },
         reload: {

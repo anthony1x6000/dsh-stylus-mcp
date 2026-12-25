@@ -55,12 +55,15 @@ The default endpoint is `http://127.0.0.1:9222`; override it with
 Stylus section targets automatically. When updating an existing style by name,
 omitted target fields keep the existing targets.
 
+`stylus_sync_theme` uses the scope written in `stylustheme.css`. Pass `domains`
+only to replace it: `roblox.com` would also match `create.roblox.com`.
+
 ### Example CSS update
 
 ```json
 {
   "name": "ROBLOX 2016 Stylus Theme",
-  "domains": ["roblox.com"],
+  "domains": ["www.roblox.com"],
   "css": "body { background: #ff0000 !important; }",
   "enabled": true
 }
