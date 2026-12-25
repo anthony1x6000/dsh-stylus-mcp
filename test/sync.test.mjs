@@ -61,6 +61,12 @@ function fakeStylus(t, installed = []) {
   return styles;
 }
 
+/** Copy out of the vm realm, whose arrays fail strict prototype checks. */
+function installedScope(styles) {
+  const [{ domains, urlPrefixes }] = JSON.parse(JSON.stringify(styles[0].sections));
+  return { domains, urlPrefixes };
+}
+
 async function themeFile(t, css) {
   const dir = await mkdtemp(path.join(tmpdir(), "stylus-mcp-"));
   t.after(() => rm(dir, { recursive: true }));
@@ -74,8 +80,10 @@ const WRAPPED = '@-moz-document url-prefix("https://www.roblox.com/") { .a { col
 test("syncTheme keeps the scope written in the stylesheet", async (t) => {
   const styles = fakeStylus(t);
   await createStylusClient().syncTheme({ cssPath: await themeFile(t, WRAPPED) });
-  assert.deepEqual(styles[0].sections[0].domains, []);
-  assert.deepEqual(styles[0].sections[0].urlPrefixes, ["https://www.roblox.com/"]);
+  assert.deepEqual(installedScope(styles), {
+    domains: [],
+    urlPrefixes: ["https://www.roblox.com/"],
+  });
 });
 
 test("syncTheme narrows an installed style that was too broad", async (t) => {
@@ -89,8 +97,10 @@ test("syncTheme narrows an installed style that was too broad", async (t) => {
   ]);
   await createStylusClient().syncTheme({ cssPath: await themeFile(t, WRAPPED) });
   assert.equal(styles.length, 1);
-  assert.deepEqual(styles[0].sections[0].domains, []);
-  assert.deepEqual(styles[0].sections[0].urlPrefixes, ["https://www.roblox.com/"]);
+  assert.deepEqual(installedScope(styles), {
+    domains: [],
+    urlPrefixes: ["https://www.roblox.com/"],
+  });
 });
 
 test("syncTheme still honours explicit domains", async (t) => {
@@ -99,8 +109,10 @@ test("syncTheme still honours explicit domains", async (t) => {
     cssPath: await themeFile(t, WRAPPED),
     domains: ["example.com"],
   });
-  assert.deepEqual(styles[0].sections[0].domains, ["example.com"]);
-  assert.deepEqual(styles[0].sections[0].urlPrefixes, []);
+  assert.deepEqual(installedScope(styles), {
+    domains: ["example.com"],
+    urlPrefixes: [],
+  });
 });
 
 test("syncTheme refuses a stylesheet with no scope at all", async (t) => {
